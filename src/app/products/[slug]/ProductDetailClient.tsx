@@ -407,21 +407,8 @@ export default function ProductDetailClient({
               </div>
 
               <p className="mt-1 text-xs text-stone-500 font-medium">
-                Inclusive of all taxes · Free Express Shipping Across India
+                Inclusive of all taxes (GST Included)
               </p>
-            </div>
-
-            {/* Festive Promo Offer Card */}
-            <div className="rounded-xl bg-gradient-to-r from-[#58111A]/10 via-amber-500/10 to-[#58111A]/10 border border-[#58111A]/20 p-3.5">
-              <div className="flex items-start space-x-2.5">
-                <span className="text-lg">🎁</span>
-                <div className="text-xs">
-                  <h4 className="font-bold text-[#58111A]">Special Festive Celebration Offer</h4>
-                  <p className="text-stone-700 mt-0.5">
-                    <strong>Direct Surat Wholesale Pricing:</strong> Authentic artisan handloom & designer weaves at genuine Surat manufacturer rates with zero middleman markup.
-                  </p>
-                </div>
-              </div>
             </div>
 
             {/* Interactive Colorways Selection */}
@@ -600,7 +587,7 @@ export default function ProductDetailClient({
               <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-white border border-stone-200/80">
                 <Truck className="w-4 h-4 text-[#58111A] shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <h5 className="font-bold text-stone-900">Free Express Delivery</h5>
+                  <h5 className="font-bold text-stone-900">Pan-India Express Delivery</h5>
                   <p className="text-stone-500 text-[11px] mt-0.5">Dispatched within 24-48 hrs</p>
                 </div>
               </div>

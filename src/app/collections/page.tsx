@@ -165,7 +165,7 @@ function CollectionsContent() {
               AUTHENTIC HANDLOOM & LUXURY WEAVES 🪡
             </h1>
             <p className="text-[11px] sm:text-xs text-stone-200 mt-0.5">
-              Direct from Surat manufacturer with zero retail markup • Free all-India delivery
+              Direct from Surat manufacturer with zero retail markup • Pan-India Insured Delivery
             </p>
           </div>
           <a
