@@ -110,11 +110,13 @@ function CheckoutContent() {
     () => activeItems.reduce((sum, i) => sum + i.price * i.quantity, 0),
     [activeItems]
   );
-  const shippingFee = subtotal === 0 ? 0 : 149;
-  const totalAmount = subtotal + shippingFee;
-  const payableNow = paymentMethod === "cod" ? shippingFee : totalAmount;
-  const codDueAmount = paymentMethod === "cod" ? subtotal : 0;
-  const isCodAllowed = totalAmount <= 10000;
+  const isCod = paymentMethod === "cod";
+  const shippingFee = subtotal === 0 ? 0 : isCod ? 99 : 0;
+  const prepaidDiscount = subtotal === 0 ? 0 : isCod ? 0 : Math.min(101, subtotal);
+  const totalAmount = Math.max(0, subtotal + shippingFee - prepaidDiscount);
+  const payableNow = isCod ? 0 : totalAmount;
+  const codDueAmount = isCod ? totalAmount : 0;
+  const isCodAllowed = subtotal + 99 <= 10000;
 
   useEffect(() => {
     if (!isCodAllowed && paymentMethod === "cod") {
@@ -161,6 +163,7 @@ function CheckoutContent() {
 
       const data = (await res.json()) as {
         ok?: boolean;
+        directCod?: boolean;
         error?: string;
         orderNumber?: string;
         totalAmount?: number;
@@ -175,9 +178,26 @@ function CheckoutContent() {
         return;
       }
 
+      // Direct COD Flow (no online advance required)
+      if (data.directCod || paymentMethod === "cod") {
+        if (isBuyNow) {
+          sessionStorage.removeItem(BUY_NOW_STORAGE_KEY);
+        } else {
+          await clearCart();
+        }
+        setConfirmedOrder({
+          orderNumber: data.orderNumber,
+          totalAmount: data.totalAmount ?? totalAmount,
+          payableNow: 0,
+          codDueAmount: data.codDueAmount ?? codDueAmount,
+          paymentMethod: "cod",
+        });
+        return;
+      }
+
       const chargeAmount = data.payableNow ?? payableNow;
 
-      // Razorpay Flow (Full amount for online, ₹149 advance shipping for COD)
+      // Razorpay Prepaid Flow
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay || !data.razorpayOrderId || !data.razorpayKeyId) {
         setError("Unable to open Razorpay checkout. Please try again.");
@@ -189,10 +209,7 @@ function CheckoutContent() {
         amount: Math.round(chargeAmount * 100),
         currency: "INR",
         name: "SilkMode Fashion",
-        description:
-          paymentMethod === "cod"
-            ? `COD Advance Shipping ₹149 (Order ${data.orderNumber})`
-            : `Order ${data.orderNumber}`,
+        description: `Order ${data.orderNumber}`,
         order_id: data.razorpayOrderId,
         prefill: {
           name: chosenAddress.fullName,
@@ -262,16 +279,19 @@ function CheckoutContent() {
         <p className="text-xs text-stone-500 mt-1">
           {confirmedOrder.paymentMethod === "cod" ? (
             <>
-              Paid Online: <strong>₹{confirmedOrder.payableNow.toLocaleString("en-IN")}</strong>{" "}
-              (Shipping) • Pay on Delivery:{" "}
-              <strong>₹{confirmedOrder.codDueAmount.toLocaleString("en-IN")}</strong> (COD)
+              Cash on Delivery (No Advance Paid) • Pay on Delivery:{" "}
+              <strong>₹{confirmedOrder.codDueAmount.toLocaleString("en-IN")}</strong>{" "}
+              (incl. ₹99 delivery charge)
             </>
           ) : (
             <>
               Total Paid: ₹{confirmedOrder.totalAmount.toLocaleString("en-IN")} •{" "}
-              {confirmedOrder.paymentMethod.toUpperCase()}
+              {confirmedOrder.paymentMethod.toUpperCase()} (Saved ₹200!)
             </>
           )}
+        </p>
+        <p className="text-xs font-semibold text-emerald-700 mt-2">
+          Estimated Delivery: 4–7 Days across India
         </p>
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
@@ -477,10 +497,17 @@ function CheckoutContent() {
                     className="accent-[#58111A]"
                   />
                   <div>
-                    <p className="text-xs font-bold text-stone-900">
-                      Pay Online (UPI / Cards / NetBanking)
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-bold text-stone-900">
+                        Pay Online (UPI / Cards / NetBanking)
+                      </p>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        SAVE ₹200
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
+                      FREE Delivery (₹99 off) + ₹101 Extra Off on total • Secured by Razorpay
                     </p>
-                    <p className="text-[11px] text-stone-500">Secured by Razorpay</p>
                   </div>
                 </div>
                 <CreditCard className="w-5 h-5 text-[#58111A]" />
@@ -506,7 +533,7 @@ function CheckoutContent() {
                     <p className="text-xs font-bold text-stone-900">Cash on Delivery (COD)</p>
                     <p className="text-[11px] text-stone-500">
                       {isCodAllowed
-                        ? "Available up to ₹10,000 • ₹149 non-refundable shipping advance online"
+                        ? "No advance payment needed • ₹99 delivery charge applies • Up to ₹10,000"
                         : "COD is only available for orders up to ₹10,000"}
                     </p>
                   </div>
@@ -558,32 +585,50 @@ function CheckoutContent() {
                 </div>
                 <div className="flex justify-between text-stone-600">
                   <span className="flex items-center gap-1">
-                    <Truck className="w-3.5 h-3.5" /> Shipping (Non-Refundable)
+                    <Truck className="w-3.5 h-3.5" /> Delivery Charge
                   </span>
-                  <span>{shippingFee === 0 ? "FREE" : `₹${shippingFee}`}</span>
+                  {isCod ? (
+                    <span>₹{shippingFee}</span>
+                  ) : (
+                    <span className="text-emerald-700 font-semibold">
+                      <span className="line-through text-stone-400 font-normal mr-1">₹99</span>
+                      FREE
+                    </span>
+                  )}
                 </div>
+                {!isCod && prepaidDiscount > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-semibold">
+                    <span>Prepaid Extra Discount</span>
+                    <span>-₹{prepaidDiscount.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-base font-bold text-stone-900 pt-2 border-t border-stone-100">
-                  <span>Order Total</span>
+                  <span>{isCod ? "Payable on Delivery" : "Order Total"}</span>
                   <span className="text-[#58111A]">₹{totalAmount.toLocaleString("en-IN")}</span>
                 </div>
 
-                {paymentMethod === "cod" && (
+                {isCod ? (
                   <div className="mt-2 rounded-xl bg-[#FAF6F0] border border-[#E8DEC8] p-2.5 space-y-1 text-[11px]">
-                    <div className="flex justify-between font-semibold text-[#58111A]">
-                      <span>Pay Now (Shipping Advance)</span>
-                      <span>₹{payableNow.toLocaleString("en-IN")}</span>
+                    <div className="flex justify-between font-semibold text-emerald-700">
+                      <span>Pay Now Online</span>
+                      <span>₹0 (No Advance)</span>
                     </div>
                     <div className="flex justify-between text-stone-700">
-                      <span>Pay on Delivery (Cash/UPI)</span>
-                      <span>₹{codDueAmount.toLocaleString("en-IN")}</span>
+                      <span>Pay on Delivery (incl. ₹99 delivery)</span>
+                      <span className="font-semibold">₹{codDueAmount.toLocaleString("en-IN")}</span>
                     </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-[11px] text-emerald-800 font-medium">
+                    You saved <strong>₹{99 + prepaidDiscount}</strong> on this Prepaid order (₹99 Free Delivery + ₹{prepaidDiscount} Extra Off)!
                   </div>
                 )}
 
                 <p className="text-[10px] text-stone-500 pt-1 leading-relaxed">
-                  All prices are <strong>inclusive of GST</strong>. Shipping fee (₹149) is
-                  non-refundable. Please record a <strong>360° uncut unboxing video</strong> at
-                  delivery &amp; share it on WhatsApp with your Order ID if a return is needed.
+                  All prices are <strong>inclusive of GST</strong>. Estimated delivery in{" "}
+                  <strong>4–7 days</strong>. Please record a{" "}
+                  <strong>360° uncut unboxing video</strong> at delivery &amp; share it on WhatsApp
+                  with your Order ID if a return is needed.
                 </p>
               </div>
 
@@ -605,8 +650,8 @@ function CheckoutContent() {
                 )}
                 <span>
                   {paymentMethod === "cod"
-                    ? `Pay ₹${payableNow.toLocaleString("en-IN")} Advance & Place COD Order`
-                    : `Pay ₹${totalAmount.toLocaleString("en-IN")} Online`}
+                    ? `Place COD Order (Pay ₹${codDueAmount.toLocaleString("en-IN")} on Delivery)`
+                    : `Pay ₹${totalAmount.toLocaleString("en-IN")} Online (Save ₹${99 + prepaidDiscount})`}
                 </span>
               </button>
             </div>

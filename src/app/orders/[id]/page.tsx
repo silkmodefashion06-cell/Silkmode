@@ -40,7 +40,10 @@ interface OrderDetail {
   };
   subtotal: number;
   shippingFee: number;
+  prepaidDiscount?: number;
   totalAmount: number;
+  advanceAmount?: number;
+  codDueAmount?: number;
   paymentMethod: "razorpay" | "cod";
   paymentStatus: string;
   orderStatus: string;
@@ -259,6 +262,12 @@ export default function OrderDetailPage() {
                   })}{" "}
                   • {order.paymentMethod.toUpperCase()} ({order.paymentStatus})
                 </p>
+                {order.orderStatus !== "delivered" && order.orderStatus !== "cancelled" && (
+                  <p className="text-xs font-semibold text-emerald-700 mt-1.5 flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Estimated Delivery: 4–7 Days</span>
+                  </p>
+                )}
               </div>
               <span className="self-start sm:self-center px-3.5 py-1 rounded-full bg-[#58111A]/10 text-[#58111A] text-xs font-bold uppercase">
                 {order.orderStatus}
@@ -318,9 +327,15 @@ export default function OrderDetailPage() {
                   <span>₹{order.subtotal.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex justify-between text-stone-600">
-                  <span>Shipping (Non-Refundable)</span>
+                  <span>Delivery Charge</span>
                   <span>{order.shippingFee === 0 ? "FREE" : `₹${order.shippingFee}`}</span>
                 </div>
+                {(order.prepaidDiscount ?? 0) > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-medium">
+                    <span>Prepaid Discount</span>
+                    <span>-₹{(order.prepaidDiscount ?? 0).toLocaleString("en-IN")}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm font-bold text-stone-900 pt-1">
                   <span>Total</span>
                   <span className="text-[#58111A]">
@@ -360,7 +375,7 @@ export default function OrderDetailPage() {
                   <strong>Order ID ({order.orderNumber})</strong> along with a mandatory{" "}
                   <strong>360° uncut parcel unboxing video</strong> on WhatsApp for return approval.
                   <span className="block mt-1 text-[11px] text-stone-500">
-                    Note: Orders once placed cannot be cancelled. Shipping fee (₹149) is
+                    Note: Orders once placed cannot be cancelled. Delivery charges (if applicable) are
                     non-refundable.
                   </span>
                 </p>

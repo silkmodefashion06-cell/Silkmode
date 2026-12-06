@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
         shippingAddress: pending.shippingAddress,
         subtotal: pending.subtotal,
         shippingFee: pending.shippingFee,
+        prepaidDiscount: pending.prepaidDiscount ?? 0,
         totalAmount: pending.totalAmount,
         advanceAmount: pending.advanceAmount,
         codDueAmount: pending.codDueAmount,
@@ -91,9 +92,7 @@ export async function POST(req: NextRequest) {
           {
             status: "confirmed",
             at: now,
-            note: isCod
-              ? "COD ₹149 shipping advance confirmed via Razorpay webhook"
-              : "Confirmed via Razorpay webhook",
+            note: "Confirmed via Razorpay webhook",
           },
         ],
         createdAt: now,

@@ -537,7 +537,7 @@ export default function ProductDetailClient({
                         type="button"
                         disabled={!inStock}
                         onClick={() => addToCart(product, selectedColor, quantity, selectedSize)}
-                        className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-bold text-sm shadow-md transition cursor-pointer disabled:cursor-not-allowed"
+                        className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-white hover:bg-stone-50 disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#58111A]/35 disabled:border-stone-200 font-semibold text-sm transition cursor-pointer disabled:cursor-not-allowed"
                       >
                         <ShoppingBag className="w-4 h-4" />
                         <span>{inStock ? "Add to Cart" : "Out of Stock"}</span>
@@ -547,7 +547,7 @@ export default function ProductDetailClient({
                         type="button"
                         disabled={!inStock}
                         onClick={() => buyNow(product, selectedColor, quantity, selectedSize)}
-                        className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-[#FAF3E3] hover:bg-[#F3E6C8] disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#D4B475] disabled:border-stone-200 font-bold text-sm shadow-xs transition cursor-pointer disabled:cursor-not-allowed"
+                        className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-bold text-sm shadow-md transition cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Zap className="w-4 h-4" />
                         <span>Buy Now</span>
@@ -842,7 +842,7 @@ export default function ProductDetailClient({
           <button
             type="button"
             onClick={() => addToCart(product, selectedColor, quantity, selectedSize)}
-            className="flex items-center space-x-1 px-3 py-2.5 rounded-lg bg-[#58111A] text-white font-bold text-xs shadow-sm active:scale-95 transition"
+            className="flex items-center space-x-1 px-3 py-2.5 rounded-lg bg-white text-[#58111A] border border-[#58111A]/35 font-semibold text-xs active:scale-95 transition"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Add</span>
@@ -850,7 +850,7 @@ export default function ProductDetailClient({
           <button
             type="button"
             onClick={() => buyNow(product, selectedColor, quantity, selectedSize)}
-            className="flex items-center space-x-1 px-3 py-2.5 rounded-lg bg-[#FAF3E3] text-[#58111A] border border-[#D4B475] font-bold text-xs shadow-xs active:scale-95 transition"
+            className="flex items-center space-x-1 px-3.5 py-2.5 rounded-lg bg-[#58111A] text-white font-bold text-xs shadow-sm active:scale-95 transition"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>Buy Now</span>

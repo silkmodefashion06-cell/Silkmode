@@ -148,7 +148,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
           )}
         </div>
 
-        {/* Add to Cart + Buy Now Actions */}
+        {/* Buy Now (Primary) + Add to Cart (Secondary) Actions */}
         <div className="mt-2.5 pt-2 border-t border-stone-100 space-y-1.5">
           <button
             type="button"
@@ -158,7 +158,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
               e.stopPropagation();
               addToCart(product, selectedColor, 1);
             }}
-            className="w-full flex items-center justify-center space-x-1.5 py-1.5 px-2 sm:py-2 sm:px-3 rounded-lg bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white transition-all duration-200 text-[11px] sm:text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center space-x-1.5 py-1.5 px-2 sm:py-2 sm:px-3 rounded-lg bg-white hover:bg-stone-50 disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#58111A]/30 disabled:border-stone-200 transition-all duration-200 text-[11px] sm:text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
           >
             <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span className="truncate">{isVariantInStock ? "Add to Cart" : "Out of Stock"}</span>
@@ -172,7 +172,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
               e.stopPropagation();
               buyNow(product, selectedColor, 1);
             }}
-            className="w-full flex items-center justify-center space-x-1 py-1.5 px-2 rounded-lg bg-[#FAF3E3] hover:bg-[#F3E6C8] disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#D4B475] disabled:border-stone-200 transition-all duration-200 text-[11px] sm:text-xs font-semibold truncate cursor-pointer disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center space-x-1 py-1.5 px-2 sm:py-2 rounded-lg bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white shadow-sm transition-all duration-200 text-[11px] sm:text-xs font-bold truncate cursor-pointer disabled:cursor-not-allowed"
           >
             <Zap className="w-3 h-3 shrink-0" />
             <span className="truncate">Buy Now</span>

@@ -253,7 +253,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                   addToCart(product, selectedColor, 1, selectedSize);
                   onClose();
                 }}
-                className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed"
+                className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-stone-50 disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#58111A]/35 disabled:border-stone-200 font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed"
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" />
                 <span>{isVariantInStock ? "Add to Cart" : "Out of Stock"}</span>
@@ -266,7 +266,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                   onClose();
                   buyNow(product, selectedColor, 1, selectedSize);
                 }}
-                className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-[#FAF3E3] hover:bg-[#F3E6C8] disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#D4B475] disabled:border-stone-200 font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed"
+                className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-bold text-xs shadow-md transition cursor-pointer disabled:cursor-not-allowed"
               >
                 <Zap className="w-4 h-4 shrink-0" />
                 <span>Buy Now</span>

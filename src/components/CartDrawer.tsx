@@ -57,8 +57,7 @@ export default function CartDrawer() {
           <div className="px-5 py-2.5 bg-[#FAF6F0] border-b border-[#E8DEC8] flex items-center gap-2 text-[11px] text-stone-700">
             <Truck className="w-4 h-4 text-[#58111A] shrink-0" />
             <span>
-              Flat <strong>₹149 All-India Shipping</strong> (Non-Refundable) •{" "}
-              <strong className="text-emerald-700">GST Included</strong>
+              Prepaid: <strong className="text-emerald-700">FREE Delivery + ₹101 OFF (Save ₹200)</strong> • COD: <strong>₹99 Delivery</strong>
             </span>
           </div>
         )}
@@ -182,15 +181,15 @@ export default function CartDrawer() {
                 <span>₹{subtotal.toLocaleString("en-IN")}</span>
               </div>
               <div className="flex justify-between text-stone-600">
-                <span>Shipping (Non-Refundable)</span>
-                <span>{shippingFee === 0 ? "FREE" : `₹${shippingFee}`}</span>
+                <span>Delivery Charge</span>
+                <span className="text-emerald-700 font-semibold">FREE on Prepaid (₹99 on COD)</span>
               </div>
               <div className="flex justify-between text-sm font-bold text-stone-900 pt-1.5 border-t border-stone-100">
-                <span>Total</span>
-                <span className="text-[#58111A]">₹{totalAmount.toLocaleString("en-IN")}</span>
+                <span>Subtotal</span>
+                <span className="text-[#58111A]">₹{subtotal.toLocaleString("en-IN")}</span>
               </div>
               <p className="text-[10px] text-stone-500">
-                Inclusive of all taxes (GST). COD orders require ₹149 shipping advance online.
+                Inclusive of all taxes (GST). Pay online to save ₹200 (Free Delivery + ₹101 OFF) or choose COD with ₹99 delivery (no advance needed).
               </p>
             </div>
 

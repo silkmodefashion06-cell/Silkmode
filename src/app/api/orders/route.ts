@@ -13,7 +13,7 @@ export async function GET() {
     .collection("orders")
     .find({
       userId: session.userId,
-      paymentStatus: { $in: ["paid", "advance_paid", "refunded", "refund_pending"] },
+      paymentStatus: { $in: ["paid", "advance_paid", "cod_pending", "refunded", "refund_pending"] },
     })
     .sort({ createdAt: -1 })
     .limit(50)

@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Shipping & Delivery Policy | SilkMode Fashion",
   description:
-    "Shipping rates (flat ₹149 non-refundable), COD advance policy, and dispatch timelines for SilkMode Fashion Surat.",
+    "Shipping rates (FREE delivery + ₹101 off on Prepaid, ₹99 delivery on COD with no advance), and 4–7 days delivery timelines for SilkMode Fashion Surat.",
 };
 
 export default function ShippingPolicyPage() {
@@ -34,15 +34,15 @@ export default function ShippingPolicyPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>All Orders (Prepaid &amp; COD):</strong> Flat delivery charge of{" "}
-                <strong>₹149</strong> across India. This shipping fee is{" "}
-                <strong>non-refundable</strong>.
+                <strong>Prepaid Orders (Online Payment):</strong> <strong>FREE Delivery</strong>{" "}
+                (₹99 delivery waived) plus <strong>₹101 extra off</strong> on your overall order
+                total — a total saving of <strong>₹200</strong>!
               </li>
               <li>
-                <strong>Cash on Delivery (COD) Advance:</strong> COD is available on orders up to{" "}
-                <strong>₹10,000</strong>. Customers must pay the{" "}
-                <strong>₹149 non-refundable shipping fee online</strong> in advance at checkout to
-                confirm a COD order; the remaining product amount is payable on delivery.
+                <strong>Cash on Delivery (COD):</strong> Available on orders up to{" "}
+                <strong>₹10,000</strong> with <strong>no advance payment required</strong>. A flat{" "}
+                <strong>₹99 delivery charge</strong> applies on COD orders and is payable along
+                with the product amount at delivery.
               </li>
               <li>
                 <strong>GST Included:</strong> All product selling prices displayed on our store
@@ -58,7 +58,7 @@ export default function ShippingPolicyPage() {
             <p>
               All confirmed orders are dispatched from our Surat facility within{" "}
               <strong>24–48 business hours</strong>. Standard delivery takes{" "}
-              <strong>3–7 business days</strong> across India depending on your serviceable pincode.
+              <strong>4–7 days</strong> across India depending on your serviceable pincode.
             </p>
           </section>
 

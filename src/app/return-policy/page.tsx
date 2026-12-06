@@ -92,10 +92,10 @@ export default function ReturnPolicyPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Non-Refundable Shipping Fee:</strong> The flat{" "}
-                <strong>₹149 shipping fee</strong> (including the ₹149 advance paid for COD orders)
-                is <strong>non-refundable</strong> on cancellations or returns. Only the product
-                amount is eligible for refund.
+                <strong>Non-Refundable Delivery Fee:</strong> Any applicable delivery charge (such as
+                the <strong>₹99 delivery charge</strong> on COD orders) is{" "}
+                <strong>non-refundable</strong> on cancellations or returns. Only the net product
+                amount paid is eligible for refund.
               </li>
               <li>
                 <strong>Online Payments (Razorpay):</strong> Refunds for approved returns or

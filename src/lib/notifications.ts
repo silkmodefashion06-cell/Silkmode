@@ -118,7 +118,7 @@ export async function notifyOrderConfirmed(order: {
       <p><strong>Customer:</strong> ${order.customerName || "Customer"} (+91 ${order.customerPhone || ""})<br/>
          ${order.customerEmail ? `<strong>Email:</strong> ${order.customerEmail}<br/>` : ""}
          <strong>Order Total:</strong> ₹${order.totalAmount.toLocaleString("en-IN")} (GST Included)<br/>
-         <strong>Payment:</strong> ${order.paymentMethod.toUpperCase()}${isCod && typeof order.codDueAmount === "number" ? ` (Advance Paid: ₹${(order.advanceAmount ?? 149).toLocaleString("en-IN")} • Collect on Delivery: ₹${order.codDueAmount.toLocaleString("en-IN")})` : " (Paid)"}</p>
+         <strong>Payment:</strong> ${order.paymentMethod.toUpperCase()}${isCod && typeof order.codDueAmount === "number" ? ` (Collect on Delivery: ₹${order.codDueAmount.toLocaleString("en-IN")}${order.advanceAmount ? ` • Advance Paid: ₹${order.advanceAmount.toLocaleString("en-IN")}` : " • No Advance"})` : " (Paid)"}</p>
       <div style="background: #faf6f0; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 13px;">
         <strong style="color: #58111A;">Delivery Address:</strong><br/>
         ${addrHtml}

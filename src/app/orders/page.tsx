@@ -154,6 +154,11 @@ export default function OrdersPage() {
                             ? `+${order.items.length - 1} more item(s)`
                             : firstItem?.colorName || ""}
                         </p>
+                        {order.orderStatus !== "delivered" && order.orderStatus !== "cancelled" && (
+                          <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
+                            Estimated Delivery: 4–7 Days
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="text-right shrink-0">

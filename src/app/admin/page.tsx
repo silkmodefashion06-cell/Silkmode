@@ -361,13 +361,13 @@ export default function AdminPage() {
     const subtotal = order.subtotal ?? order.totalAmount;
     const shipping = order.shippingFee ?? 0;
     const isCod = order.paymentMethod === "cod";
-    const codDue = order.codDueAmount ?? (isCod ? subtotal : 0);
+    const codDue = order.codDueAmount ?? (isCod ? order.totalAmount : 0);
 
     const rightLines = [
       `Method: ${order.paymentMethod.toUpperCase()} (${order.paymentStatus})`,
       ...(isCod
         ? [
-            `Advance Paid: Rs. ${(order.advanceAmount ?? shipping).toLocaleString("en-IN")}`,
+            ...(order.advanceAmount ? [`Advance Paid: Rs. ${order.advanceAmount.toLocaleString("en-IN")}`] : []),
             `Collect on Delivery (COD): Rs. ${codDue.toLocaleString("en-IN")}`,
           ]
         : []),

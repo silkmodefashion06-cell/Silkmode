@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
 
   const statusFilter = req.nextUrl.searchParams.get("status")?.trim();
   const query = {
-    paymentStatus: { $in: ["paid", "advance_paid", "refunded", "refund_pending"] },
+    paymentStatus: { $in: ["paid", "advance_paid", "cod_pending", "refunded", "refund_pending"] },
     ...(statusFilter && statusFilter !== "all" ? { orderStatus: statusFilter } : {}),
   };
 
@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     items: d.items ?? [],
     subtotal: d.subtotal ?? d.totalAmount,
     shippingFee: d.shippingFee ?? 0,
+    prepaidDiscount: d.prepaidDiscount ?? 0,
     totalAmount: d.totalAmount,
     advanceAmount: d.advanceAmount ?? null,
     codDueAmount: d.codDueAmount ?? null,

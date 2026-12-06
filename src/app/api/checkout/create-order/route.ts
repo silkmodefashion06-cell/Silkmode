@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { getSessionUser, UserAddress } from "@/lib/auth";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { mapDbProductToSaree } from "@/lib/products";
+import { notifyOrderConfirmed } from "@/lib/notifications";
 
 interface CheckoutItemInput {
   slug: string;
@@ -117,13 +118,18 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Compute authoritative totals on server
+    // Business rule:
+    // - COD: ₹99 delivery charge, no advance payment required (payableNow = 0, codDueAmount = subtotal + 99)
+    // - Prepaid (Razorpay): Free delivery (₹99 saved) + ₹101 extra off on overall total (= ₹200 total saving)
     const subtotal = orderItems.reduce((sum, i) => sum + i.priceAtPurchase * i.quantity, 0);
-    const shippingFee = 149;
-    const totalAmount = subtotal + shippingFee;
-    const payableNow = paymentMethod === "cod" ? shippingFee : totalAmount;
-    const codDueAmount = paymentMethod === "cod" ? subtotal : 0;
+    const isCod = paymentMethod === "cod";
+    const shippingFee = isCod ? 99 : 0;
+    const prepaidDiscount = isCod ? 0 : Math.min(101, subtotal);
+    const totalAmount = Math.max(0, subtotal + shippingFee - prepaidDiscount);
+    const payableNow = isCod ? 0 : totalAmount;
+    const codDueAmount = isCod ? totalAmount : 0;
 
-    if (paymentMethod === "cod" && totalAmount > 10000) {
+    if (isCod && totalAmount > 10000) {
       return NextResponse.json(
         {
           error:
@@ -145,6 +151,66 @@ export async function POST(req: NextRequest) {
       state: addr.state.trim(),
       pincode: cleanPin,
     };
+
+    // Direct COD flow: no advance payment required
+    if (isCod) {
+      const inserted = await db.collection("orders").insertOne({
+        orderNumber,
+        userId: session.userId,
+        customerEmail: session.email ?? null,
+        customerPhone: session.phone ?? cleanPhone,
+        customerName: shippingAddress.fullName,
+        items: orderItems,
+        shippingAddress,
+        subtotal,
+        shippingFee,
+        prepaidDiscount: 0,
+        totalAmount,
+        advanceAmount: 0,
+        codDueAmount,
+        paymentMethod: "cod",
+        paymentStatus: "cod_pending",
+        orderStatus: "confirmed",
+        mode: body.mode || "cart",
+        statusHistory: [
+          {
+            status: "confirmed",
+            at: now,
+            note: "Cash on Delivery order confirmed (₹99 delivery charge applies, no advance paid)",
+          },
+        ],
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      if ((body.mode || "cart") !== "buy_now") {
+        await db.collection("carts").deleteOne({ userId: session.userId });
+      }
+
+      await notifyOrderConfirmed({
+        orderNumber,
+        totalAmount,
+        paymentMethod: "cod",
+        customerPhone: session.phone ?? cleanPhone,
+        customerEmail: session.email ?? undefined,
+        customerName: shippingAddress.fullName,
+        advanceAmount: 0,
+        codDueAmount,
+        shippingAddress,
+        items: orderItems,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        directCod: true,
+        orderId: inserted.insertedId.toString(),
+        orderNumber,
+        totalAmount,
+        payableNow: 0,
+        codDueAmount,
+        paymentMethod: "cod",
+      });
+    }
 
     let razorpayOrderId: string;
     try {
@@ -177,6 +243,7 @@ export async function POST(req: NextRequest) {
       shippingAddress,
       subtotal,
       shippingFee,
+      prepaidDiscount,
       totalAmount,
       advanceAmount: payableNow,
       codDueAmount,
@@ -192,6 +259,7 @@ export async function POST(req: NextRequest) {
       totalAmount,
       payableNow,
       codDueAmount,
+      prepaidDiscount,
       paymentMethod,
       razorpayOrderId,
       razorpayKeyId:
