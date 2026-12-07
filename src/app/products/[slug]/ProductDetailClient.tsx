@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -25,6 +25,8 @@ import {
   Ruler,
   Plus,
   Minus,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { SareeProduct } from "@/data/products";
 import { getProductWhatsAppUrl } from "@/lib/whatsapp";
@@ -107,13 +109,40 @@ export default function ProductDetailClient({
     }
   };
 
-  // Mouse Drag handlers for desktop swipe preview
+  // Desktop Hover Zoom & Lightbox Zoom states
+  const [isHoverZooming, setIsHoverZooming] = useState(false);
+  const [hoverOrigin, setHoverOrigin] = useState({ x: 50, y: 50 });
+  const [lightboxZoom, setLightboxZoom] = useState(1);
+  const [lightboxPan, setLightboxPan] = useState({ x: 0, y: 0 });
+  const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const lastTapRef = useRef<number>(0);
+
+  useEffect(() => {
+    setLightboxZoom(1);
+    setLightboxPan({ x: 0, y: 0 });
+  }, [selectedImageIdx, isLightboxOpen]);
+
+  // Mouse Drag & Hover Zoom handlers for desktop preview
   const [mouseStartX, setMouseStartX] = useState<number | null>(null);
   const [isMouseDown, setIsMouseDown] = useState(false);
+  const didDragRef = useRef(false);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsMouseDown(true);
     setMouseStartX(e.clientX);
+    didDragRef.current = false;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isMouseDown && mouseStartX !== null && Math.abs(mouseStartX - e.clientX) > 10) {
+      didDragRef.current = true;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setHoverOrigin({ x, y });
+    setIsHoverZooming(true);
   };
 
   const handleMouseUp = (e: React.MouseEvent) => {
@@ -133,6 +162,15 @@ export default function ProductDetailClient({
   const handleMouseLeave = () => {
     setIsMouseDown(false);
     setMouseStartX(null);
+    setIsHoverZooming(false);
+  };
+
+  const updateLightboxZoom = (nextZoom: number) => {
+    const clamped = Math.max(1, Math.min(3, Math.round(nextZoom * 10) / 10));
+    setLightboxZoom(clamped);
+    if (clamped === 1) {
+      setLightboxPan({ x: 0, y: 0 });
+    }
   };
 
   // Format pricing
@@ -233,15 +271,19 @@ export default function ProductDetailClient({
           
           {/* ================= LEFT COLUMN: MEDIA GALLERY ================= */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Main Image Container with Touch & Drag Swipe */}
+            {/* Main Image Container with Hover Zoom, Touch & Drag Swipe */}
             <div
-              className="relative aspect-[3/4] sm:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-white border border-stone-200 shadow-sm group select-none touch-pan-y cursor-grab active:cursor-grabbing"
+              className="relative aspect-[3/4] sm:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-white border border-stone-200 shadow-sm group select-none touch-pan-y cursor-zoom-in"
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
               onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
               onMouseUp={handleMouseUp}
               onMouseLeave={handleMouseLeave}
+              onClick={() => {
+                if (!didDragRef.current) setIsLightboxOpen(true);
+              }}
             >
               <Image
                 key={activeImage}
@@ -251,8 +293,23 @@ export default function ProductDetailClient({
                 priority
                 onError={() => setImageError(true)}
                 sizes="(max-width: 768px) 100vw, 55vw"
-                className="object-cover object-center transition-all duration-300 group-hover:scale-102 pointer-events-none"
+                style={
+                  isHoverZooming
+                    ? {
+                        transform: "scale(2.2)",
+                        transformOrigin: `${hoverOrigin.x}% ${hoverOrigin.y}%`,
+                      }
+                    : undefined
+                }
+                className="object-cover object-center transition-transform duration-150 ease-out pointer-events-none"
               />
+
+              {/* Subtle Zoom Hint Badge */}
+              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/55 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-medium px-3 py-1 rounded-full shadow-xs opacity-90 group-hover:opacity-0 transition-opacity">
+                <ZoomIn className="w-3 h-3" />
+                <span className="hidden md:inline">Hover to zoom · Click to enlarge</span>
+                <span className="md:hidden">Tap to zoom</span>
+              </div>
 
               {/* Prev / Next Navigation Arrows */}
               {product.images && product.images.length > 1 && (
@@ -295,7 +352,10 @@ export default function ProductDetailClient({
                 {/* Full-Screen Lightbox Button */}
                 <button
                   type="button"
-                  onClick={() => setIsLightboxOpen(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsLightboxOpen(true);
+                  }}
                   aria-label="Enlarge Photo"
                   className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-xs flex items-center justify-center text-stone-700 hover:text-[#58111A] hover:bg-white shadow-md transition cursor-pointer"
                   title="View Fullscreen"
@@ -306,7 +366,10 @@ export default function ProductDetailClient({
                 {/* Share Button */}
                 <button
                   type="button"
-                  onClick={handleShare}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleShare();
+                  }}
                   aria-label="Share Saree"
                   className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-xs flex items-center justify-center text-stone-700 hover:text-[#58111A] hover:bg-white shadow-md transition cursor-pointer"
                   title="Share Link"
@@ -763,20 +826,87 @@ export default function ProductDetailClient({
       {/* ================= FULL-SCREEN IMAGE LIGHTBOX MODAL ================= */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 backdrop-blur-md animate-fade-in select-none touch-pan-y"
+          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 backdrop-blur-md animate-fade-in select-none touch-none"
           onClick={() => setIsLightboxOpen(false)}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+          onTouchStart={(e) => {
+            if (e.touches.length === 2) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              pinchStartRef.current = { dist: Math.hypot(dx, dy), zoom: lightboxZoom };
+            } else if (lightboxZoom === 1) {
+              handleTouchStart(e);
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length === 2 && pinchStartRef.current) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              const dist = Math.hypot(dx, dy);
+              const ratio = dist / Math.max(1, pinchStartRef.current.dist);
+              updateLightboxZoom(pinchStartRef.current.zoom * ratio);
+            } else if (lightboxZoom === 1) {
+              handleTouchMove(e);
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (e.touches.length < 2) {
+              pinchStartRef.current = null;
+            }
+            if (lightboxZoom === 1) {
+              handleTouchEnd();
+            }
+          }}
         >
-          <button
-            type="button"
-            onClick={() => setIsLightboxOpen(false)}
-            aria-label="Close Lightbox"
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer z-30"
+          {/* Top Zoom & Close Toolbar */}
+          <div
+            className="absolute top-4 right-4 left-4 flex items-center justify-between z-30 pointer-events-none"
           >
-            <X className="w-5 h-5" />
-          </button>
+            <div
+              className="flex items-center gap-1.5 bg-white/15 backdrop-blur-md rounded-full px-2.5 py-1.5 border border-white/20 pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => updateLightboxZoom(lightboxZoom - 0.5)}
+                disabled={lightboxZoom <= 1}
+                aria-label="Zoom out"
+                className="w-8 h-8 rounded-full hover:bg-white/20 disabled:opacity-40 text-white flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className="text-xs font-bold text-white min-w-[44px] text-center">
+                {Math.round(lightboxZoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => updateLightboxZoom(lightboxZoom + 0.5)}
+                disabled={lightboxZoom >= 3}
+                aria-label="Zoom in"
+                className="w-8 h-8 rounded-full hover:bg-white/20 disabled:opacity-40 text-white flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+              {lightboxZoom > 1 && (
+                <button
+                  type="button"
+                  onClick={() => updateLightboxZoom(1)}
+                  aria-label="Reset zoom"
+                  className="ml-1 px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-semibold text-white transition cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(false)}
+              aria-label="Close Lightbox"
+              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer pointer-events-auto"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
           {/* Prev / Next buttons in Lightbox */}
           {product.images && product.images.length > 1 && (
@@ -808,20 +938,64 @@ export default function ProductDetailClient({
           )}
 
           <div
-            className="relative w-full max-w-3xl max-h-[85vh] aspect-[3/4] sm:aspect-[4/5]"
+            className={`relative w-full max-w-3xl max-h-[82vh] aspect-[3/4] sm:aspect-[4/5] overflow-hidden rounded-lg ${
+              lightboxZoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+            }`}
             onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => {
+              e.preventDefault();
+              updateLightboxZoom(lightboxZoom + (e.deltaY < 0 ? 0.25 : -0.25));
+            }}
+            onDoubleClick={() => updateLightboxZoom(lightboxZoom > 1 ? 1 : 2.5)}
+            onPointerDown={(e) => {
+              if (e.pointerType === "touch") {
+                const now = Date.now();
+                if (now - lastTapRef.current < 280) {
+                  updateLightboxZoom(lightboxZoom > 1 ? 1 : 2.5);
+                }
+                lastTapRef.current = now;
+              }
+              if (lightboxZoom > 1) {
+                panStartRef.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  panX: lightboxPan.x,
+                  panY: lightboxPan.y,
+                };
+              }
+            }}
+            onPointerMove={(e) => {
+              if (lightboxZoom > 1 && panStartRef.current) {
+                setLightboxPan({
+                  x: panStartRef.current.panX + (e.clientX - panStartRef.current.x),
+                  y: panStartRef.current.panY + (e.clientY - panStartRef.current.y),
+                });
+              }
+            }}
+            onPointerUp={() => {
+              panStartRef.current = null;
+            }}
+            onPointerCancel={() => {
+              panStartRef.current = null;
+            }}
           >
             <Image
               key={activeImage}
               src={activeImage}
               alt={product.name}
               fill
-              className="object-contain pointer-events-none"
+              style={{
+                transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
+              }}
+              className="object-contain pointer-events-none transition-transform duration-75 ease-out"
             />
           </div>
 
-          <p className="mt-4 text-xs text-white/70 font-medium">
-            {product.name} · ({selectedImageIdx + 1} of {product.images.length}) · Swipe left/right to change
+          <p className="mt-4 text-xs text-white/70 font-medium text-center">
+            {product.name} · ({selectedImageIdx + 1} of {product.images.length}) ·{" "}
+            {lightboxZoom > 1
+              ? "Drag to pan · Double-tap or Reset to zoom out"
+              : "Pinch, scroll, double-tap or use + / - to zoom"}
           </p>
         </div>
       )}
